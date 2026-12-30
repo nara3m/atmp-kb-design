@@ -1,7 +1,14 @@
 ---
 import Base from "../layouts/Base.astro";
 import { PRIVACY_CONTACT } from "../config";
+import { shortUrl } from "../lib/links";
 const contact = process.env.PRIVACY_CONTACT || PRIVACY_CONTACT;
+// A web address (a contact form) opens in a new tab and shows only its domain. Anything else is an email address.
+const isForm = /^https?:\/\//i.test(contact);
+const contactLink = isForm
+  ? { href: contact, target: "_blank", rel: "noopener noreferrer" }
+  : { href: `mailto:${contact}` };
+const contactText = isForm ? shortUrl(contact) : contact;
 
 // Check these against each company's own pages from time to time and update the date below.
 const updated = "25 December 2026";
@@ -13,15 +20,15 @@ const providers = [
   { name: "AhaSend B.V.", job: "Sends an account email only when the first email service cannot. Receives your email address and the message.", registered: "Netherlands. Company number 99533111. Willem Fenengastraat 16, 1096 BN Amsterdam.", stored: "Germany, Finland, Bulgaria and Norway" },
 ];
 ---
-<Base title="Privacy notice. ATMPs Knowledge Base">
+<Base title="Privacy. ATMPs Knowledge Base">
   <div class="wrap narrow">
     <section class="intro">
-      <h1>Privacy notice</h1>
+      <h1>Privacy</h1>
       <p>This site was built with European data sovereignty in mind. It is a non-commercial project. Last updated {updated}.</p>
     </section>
     <div class="card card-body prose">
       <h2>Who is responsible ?</h2>
-      <p>Nara Marella. For data protection questions and requests, write to <a href={`mailto:${contact}`}>{contact}</a>.</p>
+      <p>Nara Marella. For data protection questions and requests: <a {...contactLink}>{contactText}</a>.
 
       <span></span>
 
@@ -64,7 +71,7 @@ const providers = [
 
       <h2>Your rights</h2>
       <p>Under the GDPR you can ask to see, correct, delete, restrict or receive a copy of your data and object to its use. You can delete your account and visit notes yourself on the <a href="/account">Account page</a>. You can also complain to the data protection authority where you live or work.</p>
-      <p>Contact for all of this: <a href={`mailto:${contact}`}>{contact}</a>.</p>
+      <p>Contact for all of this: <a {...contactLink}>{contactText}</a>.</p>
     </div>
   </div>
 </Base>
