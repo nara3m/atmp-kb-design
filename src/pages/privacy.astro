@@ -35,6 +35,7 @@ const providers = [
 
       <h2>Where your data is stored ?</h2>
        <div className="providers-list">
+       </ol>
         {providers.map((p) => (
           <section>
             <h3>{p.name}</h3>
@@ -42,6 +43,7 @@ const providers = [
             <p><strong>Company registered in:</strong> {p.registered}<br /><strong>Data stored in:</strong> {p.stored}</p>
           </section>
         ))}
+        </ol>
        </div>
 
       <p>All five companies are registered in the European Union. Data is stored in the European Economic Area: in European Union countries and, for emails sent through the second email service, possibly in Norway.</p>
