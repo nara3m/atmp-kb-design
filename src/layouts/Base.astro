@@ -61,24 +61,32 @@ const { title, description = "A knowledge base of advanced therapy medicinal pro
     <main><slot /></main>
     <footer class="site-footer">
       <div class="wrap footer-row">
-        <span>Every record is checked by a second editor before it is marked as checked.</span>
+        <span>
+        <p>
+            © <a href="https://join4atmp.eu/" target="_blank">JOIN4ATMP</a> Consortium, funded by the EU  🇪🇺 | <a href="https://doi.org/10.3030/101137206" target="_blank">Cite</a>
+        </p>
+        <p> Built at <a href="https://transfusionsmedizin-zelltherapie.meduniwien.ac.at/mitarbeiter/projektteam-zelltherapie/" target="_blank">Medical University of Vienna  🇦🇹 by Nara Marella</a></p>
+
+        </span>
+
         <span class="row-gap">
-          <a href="/privacy">Privacy notice</a>
+          <a href="/privacy">Privacy</a>
           <button type="button" class="footer-link" id="credits-open" aria-haspopup="dialog">Credits and contributions</button>
         </span>
       </div>
     </footer>
     <dialog id="credits" class="dialog" aria-labelledby="credits-title">
-      <h2 id="credits-title" class="section-title">Credits and contributions</h2>
+      <h2 id="credits-title" class="section-title">Contributions</h2>
       <!-- Dummy text. Replace it with the real names. -->
-      <p><strong>Project lead:</strong> Dr. Example Name, Example University</p>
-      <p><strong>Contributors:</strong> A. Placeholder, B. Sample, C. Demo</p>
-      <p><strong>Funding:</strong> Example Research Fund, grant 000000</p>
+      <p><strong>Work Package Lead:</strong> Prof. Antonia Mueller</p>
+      <p><strong>Database and Website Lead:</strong> Nara Marella </p>
+      <p><strong>Contributors:</strong> Stephanie Winter, Mathias Mayrgündter, 	Sofija Pjevac, Alexei Turcanu </p>
+      <p><strong>Funding:</strong>🇪🇺 EU Horizon Europe Grant ID 101137206 </p>
       <form method="dialog" class="row-gap"><button class="btn btn-secondary">Close</button></form>
     </dialog>
     <dialog id="gate" class="dialog" aria-labelledby="gate-title">
       <h2 id="gate-title" class="section-title">Please sign in to keep reading</h2>
-      <p>You have read the free records. A free account lets you read all of them. We only ask for your name and affiliation. It helps us show funders that this resource is used.</p>
+      <p>A free account lets you read more. An account will help us reduce bots. We only ask for your name and affiliation. It helps us show funders that this resource is used.</p>
       <div class="row-gap">
         <a class="btn btn-primary" id="gate-create" href="/account#create">Create a free account</a>
         <a class="btn btn-secondary" id="gate-signin" href="/account">Sign in</a>
