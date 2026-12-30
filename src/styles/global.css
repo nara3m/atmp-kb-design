@@ -1204,3 +1204,9 @@ html.gated main {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.providers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
