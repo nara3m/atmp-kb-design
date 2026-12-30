@@ -1,0 +1,94 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import FieldList from "../../components/FieldList.astro";
+import ClinicalEntry from "../../components/ClinicalEntry.astro";
+import References from "../../components/References.astro";
+import { loadRecord } from "../../lib/records";
+import { getSection } from "../../lib/schema";
+import { countryName } from "../../lib/countries";
+import { searchLink, valueKey } from "../../lib/facets.ts";
+
+const record = loadRecord(Astro.params.id!)!;
+if (!record) return new Response("Not found", { status: 404 });
+const basic = getSection("basic");
+const typeField = basic.fields.find((f) => f.key === "atmpType")!;
+const originField = basic.fields.find((f) => f.key === "originCountries")!;
+const preclinical = getSection("preclinical");
+const additional = getSection("additional");
+const clinical = getSection("clinical");
+const references = getSection("references");
+---
+<Base title={`${record.title} ${record.id}`} recordId={record.id}>
+  <div class="wrap">
+    <nav class="crumbs">
+      <a class="btn btn-ghost" id="back-link" href="/search"><Icon name="back" /><span id="back-label">Search records</span></a>
+    </nav>
+
+    <article data-pagefind-body data-pagefind-meta={`id:${record.id}`}>
+      <header class="hero">
+        <div class="hero-top">
+          <span class="id-token">{record.id}</span>
+          <h1>{record.title}</h1>
+        </div>
+        {record.aliases && <p class="aliases">{record.aliases.join(", ")}</p>}
+        <div class="row-gap editor-only" data-editor-only hidden>
+          <a class="btn btn-secondary" href={`/edit?id=${record.id}`}>Edit</a>
+          <a class="btn btn-ghost" href={`/review?id=${record.id}`}>Review</a>
+        </div>
+        <ul class="chips">
+          {record.basic?.atmpType && <li><a class="chip chip-accent" href={searchLink("basic.atmpType", valueKey(typeField, record.basic.atmpType))}>{record.basic.atmpType}</a></li>}
+          {record.basic?.originCountries?.map((c) => (
+            <li><a class="chip" href={searchLink("basic.originCountries", valueKey(originField, c))} title={countryName(c)}>Origin {c}</a></li>
+          ))}
+        </ul>
+      </header>
+
+      <div class="stack" style="padding-bottom: 3rem">
+        {record.basic && (
+          <section class="card">
+            <div class="card-head"><h2 class="section-title" id="basic">{basic.label}</h2></div>
+            <div class="card-body"><FieldList fields={basic.fields} data={record.basic} section="basic" /></div>
+          </section>
+        )}
+
+        {record.preclinical && (
+          <section class="card">
+            <div class="card-head"><h2 class="section-title" id="preclinical">{preclinical.label}</h2></div>
+            <div class="card-body"><FieldList fields={preclinical.fields} data={record.preclinical} section="preclinical" /></div>
+          </section>
+        )}
+
+        {record.clinical && (
+          <section class="card">
+            <div class="card-head"><h2 class="section-title" id="clinical">{clinical.label}</h2></div>
+            {record.clinical.map((entry, i) => (
+              <ClinicalEntry entry={entry} index={i} />
+            ))}
+          </section>
+        )}
+
+        {record.additional && (
+          <section class="card">
+            <div class="card-head"><h2 class="section-title" id="additional">{additional.label}</h2></div>
+            <dl class="fields card-body">
+              {record.additional.map((item) => (
+                <div class="field">
+                  <dt>{item.label}</dt>{" "}
+                  <dd class="keep-lines">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {record.references && (
+          <section class="card">
+            <div class="card-head"><h2 class="section-title" id="references">{references.label}</h2></div>
+            <References items={record.references} />
+          </section>
+        )}
+      </div>
+    </article>
+  </div>
+</Base>

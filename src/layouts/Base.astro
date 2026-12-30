@@ -1,0 +1,117 @@
+---
+import "@fontsource/exo-2/400.css";
+import "@fontsource/exo-2/500.css";
+import "@fontsource/exo-2/600.css";
+import "@fontsource/exo-2/700.css";
+import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+// The header logo and the favicons are the files in public/brand. Replace them there.
+import logo from "../../public/brand/logo.svg?raw";
+
+interface Props {
+  title: string;
+  description?: string;
+  recordId?: string;
+}
+const { title, description = "A knowledge base of advanced therapy medicinal products.", recordId } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="/brand/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/brand/site.webmanifest" />
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem("kb-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    </script>
+  </head>
+  <body data-record={recordId}>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true" set:html={logo} />
+          <span>
+            <span class="brand-label">Knowledge Base</span>
+            <span class="brand-name">ATMPs</span>
+          </span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a class="btn btn-ghost" href="/">Overview</a>
+          <a class="btn btn-ghost" href="/search">Search</a>
+          <a class="btn btn-ghost" id="nav-work" href="/work" hidden>My work</a>
+          <a class="btn btn-ghost" id="nav-admin" href="/admin" hidden>Admin</a>
+          <a class="btn btn-ghost" id="nav-team" href="/team" hidden>Team</a>
+          <a class="btn btn-ghost" id="nav-account" href="/account">Sign in</a>
+        </nav>
+        <button type="button" class="btn btn-ghost theme-toggle" id="theme-toggle" aria-label="Change theme. The theme follows the browser until you pick one.">
+          <span class="theme-icon" data-mode="auto"><Icon name="monitor" /></span>
+          <span class="theme-icon" data-mode="light"><Icon name="sun" /></span>
+          <span class="theme-icon" data-mode="dark"><Icon name="moon" /></span>
+        </button>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <span>Every record is checked by a second editor before it is marked as checked.</span>
+        <span class="row-gap">
+          <a href="/privacy">Privacy notice</a>
+          <button type="button" class="footer-link" id="credits-open" aria-haspopup="dialog">Credits and contributions</button>
+        </span>
+      </div>
+    </footer>
+    <dialog id="credits" class="dialog" aria-labelledby="credits-title">
+      <h2 id="credits-title" class="section-title">Credits and contributions</h2>
+      <!-- Dummy text. Replace it with the real names. -->
+      <p><strong>Project lead:</strong> Dr. Example Name, Example University</p>
+      <p><strong>Contributors:</strong> A. Placeholder, B. Sample, C. Demo</p>
+      <p><strong>Funding:</strong> Example Research Fund, grant 000000</p>
+      <form method="dialog" class="row-gap"><button class="btn btn-secondary">Close</button></form>
+    </dialog>
+    <dialog id="gate" class="dialog" aria-labelledby="gate-title">
+      <h2 id="gate-title" class="section-title">Please sign in to keep reading</h2>
+      <p>You have read the free records. A free account lets you read all of them. We only ask for your name and affiliation. It helps us show funders that this resource is used.</p>
+      <div class="row-gap">
+        <a class="btn btn-primary" id="gate-create" href="/account#create">Create a free account</a>
+        <a class="btn btn-secondary" id="gate-signin" href="/account">Sign in</a>
+        <a class="btn btn-ghost" href="/">Back to the overview</a>
+      </div>
+    </dialog>
+    <script is:inline>
+      document.getElementById("credits-open").addEventListener("click", function () {
+        document.getElementById("credits").showModal();
+      });
+    </script>
+    <script>
+      import "../scripts/site.ts";
+    </script>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var button = document.getElementById("theme-toggle");
+        var order = ["auto", "light", "dark"];
+        button.addEventListener("click", function () {
+          var current = root.getAttribute("data-theme") || "auto";
+          var next = order[(order.indexOf(current) + 1) % order.length];
+          try {
+            if (next === "auto") {
+              root.removeAttribute("data-theme");
+              localStorage.removeItem("kb-theme");
+            } else {
+              root.setAttribute("data-theme", next);
+              localStorage.setItem("kb-theme", next);
+            }
+          } catch (e) {}
+        });
+      })();
+    </script>
+  </body>
+</html>

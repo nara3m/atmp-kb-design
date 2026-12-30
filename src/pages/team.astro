@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Team. ATMPs Knowledge Base">
+  <div class="wrap narrow">
+    <section class="intro">
+      <h1>Team</h1>
+      <p>Approve new accounts and manage who can edit. This page is for Senior editors.</p>
+    </section>
+
+    <p id="message" class="notice" role="status" hidden></p>
+    <p id="state-loading" class="meta">Loading.</p>
+
+    <section id="state-unconfigured" class="card card-body" hidden>
+      <p>Sign in is not set up yet.</p>
+    </section>
+    <section id="state-signin" class="card card-body" hidden>
+      <p>Please <a href="/account">sign in</a> first.</p>
+    </section>
+    <section id="state-denied" class="card card-body" hidden>
+      <p>This page is only for approved Senior editors with a confirmed email address.</p>
+    </section>
+
+    <div id="state-team" class="stack" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2 class="section-title">Waiting for approval <span class="chip" id="pending-count">0</span></h2>
+        </div>
+        <ul class="people" id="pending-list"></ul>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 class="section-title">Editors and Senior editors</h2></div>
+        <ul class="people" id="team-list"></ul>
+      </section>
+    </div>
+  </div>
+  <script>
+    import "../scripts/team.ts";
+  </script>
+</Base>

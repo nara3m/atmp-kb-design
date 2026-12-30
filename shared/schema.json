@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "sections": [
+    {
+      "key": "basic",
+      "label": "Basic",
+      "shape": "single",
+      "legacy": "Basic Information",
+      "fields": [
+        { "key": "originCountries", "label": "Country of origin", "kind": "countries", "legacy": "Country of Origin" },
+        { "key": "atmpType", "label": "Type of ATMP", "kind": "suggest", "legacy": "Type of ATMP" },
+        { "key": "cellSource", "label": "Cell source", "kind": "tags", "legacy": "Cell source" },
+        { "key": "cellType", "label": "Cell type", "kind": "suggest", "legacy": "Cell type" },
+        { "key": "route", "label": "Route of administration", "kind": "tags", "legacy": "Route of administration" },
+        { "key": "disease", "label": "Disease", "kind": "suggest", "legacy": "Disease" },
+        { "key": "patientCohort", "label": "Patient cohort", "kind": "tags", "legacy": "Patient cohort" },
+        { "key": "diseaseClassification", "label": "Disease classification", "kind": "suggest", "legacy": "Patient classification" },
+        { "key": "target", "label": "Target of ATMP", "kind": "suggest", "legacy": "Target of ATMP" },
+        { "key": "geneTransfer", "label": "Mode of gene transfer", "kind": "tags", "legacy": "Mode of gene transfer" },
+        { "key": "conductedTrials", "label": "Conducted trials", "kind": "suggest", "legacy": "Conducted trials" }
+      ]
+    },
+    {
+      "key": "preclinical",
+      "label": "Preclinical",
+      "shape": "single",
+      "legacy": "Preclinical",
+      "fields": [
+        { "key": "useAnimalStudies", "label": "Use of animal studies", "kind": "suggest", "legacy": "Use of animal studies" },
+        { "key": "useNonAnimalStudies", "label": "Use of non animal based studies", "kind": "suggest", "legacy": "Use of non-animal-based studies" },
+        { "key": "useComputationalStudies", "label": "Use of computational studies or AI methods", "kind": "suggest", "legacy": "Use of computational studies/AI methods" },
+        { "key": "efficacyAssays", "label": "Key assays for efficacy evaluation", "kind": "longtext", "legacy": "Key assays for efficacy evaluation" },
+        { "key": "safetyAssays", "label": "Key assays for safety evaluation", "kind": "longtext", "legacy": "Key assays for safety evaluation" },
+        { "key": "firstInHumanStudy", "label": "First in human study", "kind": "longtext", "legacy": "First-in-human study" },
+        { "key": "target", "label": "Target", "kind": "suggest", "legacy": "Target" },
+        { "key": "geneDelivery", "label": "Mode of gene delivery", "kind": "suggest", "legacy": "Mode of gene delivery" },
+        { "key": "phaseOneCompletion", "label": "Completion of phase 1 or phase 1 and 2 trial", "kind": "longtext", "legacy": "Completion of phase 1 or phase 1/2 trial" },
+        { "key": "subsequentTrial", "label": "Subsequent trial", "kind": "suggest", "legacy": "Subsequent trial" },
+        { "key": "authorityAcceptance", "label": "Acceptance of preclinical testing strategies by the regulatory authorities", "kind": "longtext", "legacy": "Acceptance of preclinical testing strategies by the regulatory authorities" },
+        { "key": "qualityControlTests", "label": "Tests for quality control and product release", "kind": "longtext", "legacy": "Tests for quality control and product release" },
+        { "key": "efficacyTesting", "label": "Efficacy testing", "kind": "longtext", "legacy": "Efficacy testing" },
+        { "key": "firstDose", "label": "Determination of first dose", "kind": "longtext", "legacy": "Determination of 1st dose" },
+        { "key": "informativeTests", "label": "Most informative tests and preclinical models for safety and efficacy in clinical translation", "kind": "longtext", "legacy": "Most informative tests and preclinical models for safety and efficacy in clinical translation" },
+        { "key": "findingsConfirmation", "label": "Confirmation of preclinical findings and hypotheses in the phase 1 study", "kind": "longtext", "legacy": "Confirmation of preclinical findings and hypotheses in the phase 1 study" },
+        { "key": "noSubsequentTrialReasons", "label": "Reasons for no subsequent trial, if applicable", "kind": "longtext", "legacy": "If applicable: Reasons for no subsequent trial" },
+        { "key": "timeToApproval", "label": "Time from first submission of phase 1 proposal to approval", "kind": "suggest", "legacy": "Time from first submission of phase 1 proposal to approval" },
+        { "key": "delayReasons", "label": "Reasons for delay of approval, if applicable", "kind": "longtext", "legacy": "If applicable: Reasons for delay of approval" },
+        { "key": "authorityContact", "label": "Initiation of contact with regulatory authorities", "kind": "longtext", "legacy": "Initiation of contact with regulatory authorities" },
+        { "key": "preSubmissionSupport", "label": "Pre submission support and guidance", "kind": "longtext", "legacy": "Pre-submission support and guidance" },
+        { "key": "regulatorFee", "label": "Fee to regulators", "kind": "suggest", "legacy": "Fee to regulators" },
+        { "key": "extraExperiments", "label": "Additional preclinical experiments requested", "kind": "longtext", "legacy": "Additional preclinical experiments requested" },
+        { "key": "withoutAnimals", "label": "Possibility of studies without animal experiments", "kind": "longtext", "legacy": "Possibility of studies without animal experiments" },
+        { "key": "biggestHurdle", "label": "Biggest hurdle", "kind": "longtext", "legacy": "Biggest hurdle" },
+        { "key": "depositData", "label": "Willing to deposit non IP relevant primary data to the repository", "kind": "suggest", "legacy": "Willing to deposit non-IP relevant primary data to the repository" }
+      ]
+    },
+    {
+      "key": "clinical",
+      "label": "Clinical",
+      "shape": "multiple",
+      "legacy": "Regulatory Information",
+      "entryName": "Study",
+      "fields": [
+        { "key": "studyId", "label": "Study ID", "kind": "studyId", "legacy": "Study ID (EudraCT/CTIS ID for EU; NCT for USA)" },
+        { "key": "title", "label": "Study title", "kind": "longtext", "legacy": "Study title" },
+        { "key": "phase", "label": "Phase", "kind": "suggest", "legacy": "Phase" },
+        { "key": "status", "label": "Trial status", "kind": "suggest", "legacy": "Trial Status" },
+        { "key": "pi", "label": "Principal investigator", "kind": "text", "legacy": "PI" },
+        { "key": "sponsor", "label": "Sponsor", "kind": "suggest", "legacy": "Sponsor" },
+        { "key": "sponsorType", "label": "Type of sponsor", "kind": "suggest", "legacy": "Type of Sponsor" },
+        { "key": "leadClinical", "label": "Lead clinical, name and institution", "kind": "text", "legacy": "Lead clinical (Name and institution)" },
+        { "key": "leadPreclinical", "label": "Lead preclinical, name and institution", "kind": "text", "legacy": "Lead pre-clinical (name and institution)" },
+        { "key": "leadManufacturing", "label": "Lead manufacturing, name and institution", "kind": "text", "legacy": "Lead manufacturing (name and institution)" },
+        { "key": "gmpId", "label": "GMP ID", "kind": "text", "legacy": "GMP ID" },
+        { "key": "leadCenter", "label": "Lead study center", "kind": "text", "legacy": "Lead study center" },
+        { "key": "center", "label": "Center", "kind": "text", "legacy": "Center" },
+        { "key": "countries", "label": "Countries", "kind": "countries", "legacy": "Countries" },
+        { "key": "funding", "label": "Funding", "kind": "text", "legacy": "Funding" },
+        { "key": "patentHolder", "label": "Patent holder", "kind": "text", "legacy": "Patent holder" },
+        { "key": "mechanismKnown", "label": "Mechanism of action already known", "kind": "suggest", "legacy": "Mechanism of action already known?" },
+        { "key": "firstInHuman", "label": "First in human", "kind": "suggest", "legacy": "First in-human?" },
+        { "key": "piEmail", "label": "Email of PI", "kind": "email", "legacy": "E-Mail of PI" },
+        { "key": "sponsorEmail", "label": "Email of sponsor", "kind": "email", "legacy": "E-Mail of Sponsor" }
+      ]
+    },
+    {
+      "key": "additional",
+      "label": "Additional Info",
+      "shape": "multiple",
+      "legacy": "Additional Information",
+      "entryName": "Item",
+      "fields": [
+        { "key": "label", "label": "Label", "kind": "text", "required": true },
+        { "key": "value", "label": "Value", "kind": "longtext", "required": true }
+      ]
+    },
+    {
+      "key": "review",
+      "label": "Review",
+      "shape": "system",
+      "legacy": null,
+      "fields": []
+    },
+    {
+      "key": "references",
+      "label": "References",
+      "shape": "multiple",
+      "legacy": "Reference",
+      "entryName": "Reference",
+      "fields": [
+        { "key": "year", "label": "Year", "kind": "year", "legacy": "Year" },
+        { "key": "url", "label": "URL", "kind": "url", "legacy": "DOI" },
+        { "key": "title", "label": "Title", "kind": "longtext", "legacy": "Title" },
+        { "key": "notes", "label": "Notes", "kind": "longtext", "legacy": "Authors" }
+      ]
+    }
+  ]
+}

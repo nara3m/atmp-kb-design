@@ -1,0 +1,43 @@
+---
+import Icon from "./Icon.astro";
+import FieldList from "./FieldList.astro";
+import { getSection } from "../lib/schema";
+import { studyLink } from "../lib/links";
+import { searchLink, valueKey } from "../lib/facets.ts";
+
+interface Props {
+  entry: Record<string, any>;
+  index: number;
+}
+const { entry, index } = Astro.props;
+const section = getSection("clinical");
+const phaseField = section.fields.find((f) => f.key === "phase")!;
+const statusField = section.fields.find((f) => f.key === "status")!;
+const link = entry.studyId ? studyLink(entry.studyId) : null;
+---
+<article class="entry card-body">
+  <div class="entry-head">
+    <h3 class="entry-title" id={`study-${index + 1}`}>
+      {section.entryName} {index + 1}
+      {entry.studyId && (
+        <>
+          {" "}
+          {link ? (
+            <a class="study-link" href={link} target="_blank" rel="noopener noreferrer">
+              <span>{entry.studyId}</span>
+              <Icon name="external" small />
+            </a>
+          ) : (
+            <span>{entry.studyId}</span>
+          )}
+        </>
+      )}
+    </h3>
+    <ul class="chips">
+      {entry.phase && <li><a class="chip chip-accent" href={searchLink("clinical.phase", valueKey(phaseField, entry.phase))}>{entry.phase}</a></li>}
+      {entry.status && <li><a class="chip" href={searchLink("clinical.status", valueKey(statusField, entry.status))}>{entry.status}</a></li>}
+    </ul>
+  </div>
+  {entry.title && <p class="entry-text">{entry.title}</p>}
+  <FieldList fields={section.fields} data={entry} skip={["studyId", "title", "phase", "status"]} section="clinical" />
+</article>

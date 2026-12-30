@@ -1,0 +1,27 @@
+---
+import { filterLink, type OverviewGroup } from "../lib/overview.ts";
+
+interface Props {
+  group: OverviewGroup;
+}
+const { group } = Astro.props;
+const max = Math.max(1, ...group.items.map((i) => i.count));
+const long = group.items.length > 12;
+---
+<section class="card chart">
+  <div class="card-head head-row">
+    <h3 class="section-title">{group.title}</h3>
+    <span class="meta">{group.distinct.toLocaleString("en-GB")} {group.distinct === 1 ? "value" : "values"}</span>
+  </div>
+  <ol class:list={["bars", { scroll: long }]} tabindex={long ? 0 : undefined} aria-label={long ? `${group.title}, a long list that scrolls` : undefined}>
+    {group.items.map((item) => (
+      <li>
+        <a class="bar" href={filterLink(group.facetId, item.key)}>
+          <span class="bar-label">{item.label}</span>
+          <span class="bar-track" aria-hidden="true"><span class="bar-fill" style={`width: ${Math.max(2, (item.count / max) * 100)}%`}></span></span>
+          <span class="bar-count">{item.count.toLocaleString("en-GB")}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>

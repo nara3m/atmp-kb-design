@@ -1,0 +1,47 @@
+{
+  "id": "A901",
+  "title": "Demo Gene Therapy Two",
+  "aliases": [
+    "Demo GT2"
+  ],
+  "basic": {
+    "originCountries": [
+      "US"
+    ],
+    "atmpType": "GTMP",
+    "cellSource": [
+      "non viral"
+    ],
+    "cellType": "DNA plasmid",
+    "route": [
+      "Intramuscular"
+    ],
+    "disease": "Demo cervical lesions",
+    "diseaseClassification": "common disease",
+    "geneTransfer": [
+      "In vivo",
+      "Electroporation"
+    ]
+  },
+  "clinical": [
+    {
+      "studyId": "2020-002222-33",
+      "title": "A demo phase II study of Demo Gene Therapy Two",
+      "phase": "Phase II",
+      "status": "Ongoing",
+      "sponsor": "Demo Pharma AG",
+      "sponsorType": "Commercial",
+      "countries": [
+        "BE",
+        "DE",
+        "ES"
+      ]
+    }
+  ],
+  "review": {
+    "edited": {
+      "by": "Demo Editor",
+      "at": "2026-12-10"
+    }
+  }
+}

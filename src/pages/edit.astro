@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base title="Edit. ATMPs Knowledge Base">
+  <div class="wrap">
+    <nav class="crumbs">
+      <a class="btn btn-ghost" id="back-link" href="/work"><Icon name="back" /><span id="back-label">Back</span></a>
+    </nav>
+    <section class="intro">
+      <h1 id="page-title">Edit</h1>
+      <p><span id="save-status">No changes yet</span></p>
+    </section>
+
+    <p id="message" class="notice" role="status" hidden></p>
+    <p id="state-loading" class="meta">Loading.</p>
+    <section id="state-unconfigured" class="card card-body" hidden><p>Sign in is not set up yet.</p></section>
+    <section id="state-signin" class="card card-body" hidden><p>Please <a href="/account">sign in</a> first.</p></section>
+    <section id="state-denied" class="card card-body" hidden><p>Editing is only for approved editors with a confirmed email address.</p></section>
+
+    <div id="state-ready" class="stack has-fabs" hidden>
+      <div id="editor-body" class="stack">
+        <div id="workbar"></div>
+        <div id="problems" class="notice notice-error" hidden></div>
+        <div id="draft-problem" class="notice notice-error" hidden></div>
+        <section id="compare" class="card" hidden></section>
+        <section id="names" class="card"></section>
+        <div class="editor-layout">
+          <nav id="tabs" class="editor-tabs" role="tablist" aria-label="Sections of the record"></nav>
+          <section id="panel" class="card"></section>
+        </div>
+        <div class="fabs">
+          <p id="fab-note" class="fab-note" role="status" hidden></p>
+          <a id="record-link" class="fab" href="/" aria-label="Back to the record" data-tip="Back to the record" hidden><Icon name="record" /></a>
+          <a class="fab" href="/work" aria-label="My work" data-tip="My work"><Icon name="tasks" /></a>
+          <button type="button" id="discard" class="fab" aria-label="Discard my changes" data-tip="Discard my changes"><Icon name="trash" /></button>
+          <button type="button" id="save" class="fab" aria-label="Save" data-tip="Save"><Icon name="save" /></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    import "../scripts/editor.ts";
+  </script>
+</Base>

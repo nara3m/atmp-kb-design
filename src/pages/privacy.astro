@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import { PRIVACY_CONTACT } from "../config";
+const contact = process.env.PRIVACY_CONTACT || PRIVACY_CONTACT;
+
+// Check these against each company's own pages from time to time, and update the date below.
+const updated = "25 December 2026";
+const providers = [
+  { name: "SARL ALWAYSDATA", job: "Runs the site. Holds accounts and visit notes, and a copy of the records.", registered: "France. RCS Paris 492 893 490. 91 rue du Faubourg Saint-Honoré, 75008 Paris.", stored: "France (Paris region)" },
+  { name: "StennMedia (CodeTrunk)", job: "Stores the records and their change history, including editors' names and email addresses.", registered: "Netherlands. KvK 99876302. Breda.", stored: "Germany (servers at netcup, backups at Hetzner)" },
+  { name: "Variable Object Assignment (statichost.eu)", job: "Receives your requests at our domain name and passes them on. Everything you send to the site passes through it.", registered: "Sweden. Registration number 860201-7611.", stored: "European Economic Area (uses Hetzner, Germany, and BunnyWay, Slovenia)" },
+  { name: "Lettermint B.V.", job: "Sends account emails. Receives your email address and the message.", registered: "Netherlands. KvK 99337711.", stored: "Netherlands, backups in Germany (servers at UpCloud and OVHcloud)" },
+  { name: "AhaSend B.V.", job: "Sends an account email only when the first email service cannot. Receives your email address and the message.", registered: "Netherlands. Company number 99533111. Willem Fenengastraat 16, 1096 BN Amsterdam.", stored: "Germany, Finland, Bulgaria and Norway" },
+];
+---
+<Base title="Privacy notice. ATMPs Knowledge Base">
+  <div class="wrap narrow">
+    <section class="intro">
+      <h1>Privacy notice</h1>
+      <p>This site was built with European data sovereignty in mind. It is a non-commercial project. Last updated {updated}.</p>
+    </section>
+    <div class="card card-body prose">
+      <h2>Who is responsible</h2>
+      <p>[Name of the person or organisation responsible, and postal address]. For data protection questions and requests, write to <a href={`mailto:${contact}`}>{contact}</a>.</p>
+
+      <h2>What we keep</h2>
+      <p>You can read a few records without an account. If you create one, we keep your name, affiliation, email address, a scrambled (hashed) form of your password, your role, and when you agreed to this notice. While you are signed in we note when you visit, how long for, and which records you open. Server logs may hold your IP address and the pages requested. Records may name contact people and their email addresses.</p>
+
+      <h2>Why, and on what legal basis</h2>
+      <p>To give you an account and run the site (GDPR Article 6(1)(b)). To keep it secure, and to show funders how much it is used (Article 6(1)(f), our legitimate interest). Reports for funders do not name anyone. We do not sell data or show advertising.</p>
+
+      <h2>Where your data is stored, and by whom</h2>
+      {providers.map((p) => (
+        <section>
+          <h3>{p.name}</h3>
+          <p>{p.job}</p>
+          <p><strong>Company registered in:</strong> {p.registered}<br /><strong>Data stored in:</strong> {p.stored}</p>
+        </section>
+      ))}
+      <p>All five companies are registered in the European Union. Data is stored in the European Economic Area: in European Union countries and, for emails sent through the second email service, possibly in Norway.</p>
+      <p>The site design is built with GitHub, a United States company. No account or visit data is sent there. Our domain name is managed with Cloudflare, a United States company, which answers the lookup of our web address but does not carry the site's traffic.</p>
+
+      <h2>In your browser</h2>
+      <p>We use your browser's storage to keep you signed in, remember your theme, and count free records. We use no advertising or tracking cookies.</p>
+
+      <h2>How long we keep it</h2>
+      <p>Your account and visit notes are kept until you delete your account. A sign-in lasts 30 days. The hosting company's own backups can hold deleted data for a few more days, and a backup taken by a site administrator holds it until that copy is deleted. Names and email addresses in the change history of records stay there, because the history shows who changed and checked each record. You can ask us about this.</p>
+
+      <h2>Your rights</h2>
+      <p>Under the GDPR you can ask to see, correct, delete, restrict or receive a copy of your data, and object to its use. You can delete your account and visit notes yourself on the <a href="/account">Account page</a>. You can also complain to the data protection authority where you live or work.</p>
+      <p>Contact for all of this: <a href={`mailto:${contact}`}>{contact}</a>.</p>
+    </div>
+  </div>
+</Base>

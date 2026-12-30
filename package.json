@@ -1,0 +1,26 @@
+{
+  "name": "atmp-kb",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "preview": "node preview/build.mjs" },
+  "dependencies": {
+    "@astrojs/node": "^9.0.0",
+    "@fontsource/exo-2": "^5.0.0",
+    "astro": "^5.0.0",
+    "d3-geo": "^3.1.2",
+    "pg": "^8.13.0",
+    "read-excel-file": "^9.3.29",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
+    "write-excel-file": "^4.1.17",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": { "node": ">=22" }
+}

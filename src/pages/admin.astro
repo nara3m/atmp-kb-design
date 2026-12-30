@@ -1,0 +1,89 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Admin. ATMPs Knowledge Base">
+  <div class="wrap">
+    <section class="intro">
+      <h1>Admin</h1>
+      <p>Check that every part is healthy, rebuild the site, download a backup, and give roles. This page is only for admins.</p>
+    </section>
+
+    <div class="narrow-box">
+      <p id="message" class="notice" role="status" hidden></p>
+    </div>
+    <p id="state-loading" class="meta">Loading.</p>
+
+    <section id="state-unconfigured" class="card card-body" hidden><p>Sign in is not set up yet.</p></section>
+    <section id="state-signin" class="card card-body" hidden><p>Please <a href="/account">sign in</a> first.</p></section>
+    <section id="state-denied" class="card card-body" hidden><p>This page is only for approved admins with a confirmed email address.</p></section>
+
+    <div id="state-admin" class="stack" hidden>
+      <div id="health" class="grid-cards"></div>
+
+      <section class="card">
+        <div class="card-head head-row">
+          <h2 class="section-title">Visits by signed in people</h2>
+          <div class="segmented" role="group" aria-label="Period">
+            <button type="button" class="btn btn-ghost" data-days="7" aria-pressed="false">7 days</button>
+            <button type="button" class="btn btn-ghost" data-days="30" aria-pressed="false">30 days</button>
+            <button type="button" class="btn btn-ghost" data-days="90" aria-pressed="false">90 days</button>
+          </div>
+        </div>
+        <div class="card-body stack">
+          <p id="usage-hint" class="meta">Choose a period to load the report. It reads up to 3000 visit notes each time, so open it only when you need it. Anonymous visitors are not counted here.</p>
+          <div id="usage" class="stack" hidden>
+            <ul class="stats" id="usage-stats"></ul>
+            <div>
+              <h3 class="entry-title">Visits each day</h3>
+              <div id="usage-days" class="daybars" role="img" aria-label="Visits each day"></div>
+            </div>
+            <div class="grid-cards">
+              <div><h3 class="entry-title">Most opened records</h3><ol id="usage-records" class="plain-list"></ol></div>
+              <div><h3 class="entry-title">Affiliations of visitors</h3><ol id="usage-affiliations" class="plain-list"></ol></div>
+            </div>
+            <p id="usage-note" class="meta"></p>
+            <div class="row-gap"><button type="button" class="btn btn-secondary" id="usage-csv">Download as a CSV file</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 class="section-title">Site maintenance</h2></div>
+        <div class="card-body stack">
+          <p class="meta">A build runs by itself whenever a record is published. Use this button if the site looks out of date or after you change records directly in the repository.</p>
+          <div id="rebuild-slot" class="row-gap"></div>
+          <p class="meta">After the record fields change, convert the stored records once. It rewrites only files that still use the old names. It is safe to press again.</p>
+          <div id="convert-slot" class="row-gap"></div>
+          <div class="row-gap"><button type="button" class="btn btn-secondary" id="backup">Download a backup of accounts and visits</button></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 class="section-title">Design updates</h2></div>
+        <div class="card-body stack">
+          <p id="update-text" class="meta">Checking for a new version.</p>
+          <div id="update-links" class="row-gap"></div>
+          <form id="update-form" class="form" hidden>
+            <label>Your password<input class="input plain" name="password" type="password" autocomplete="current-password" required /></label>
+            <button class="btn btn-primary" type="submit">Install</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 class="section-title">Give a role by email</h2></div>
+        <div class="card-body stack">
+          <p class="meta">The person must already have an account and a confirmed email address. Use the Team page to approve people who are waiting.</p>
+          <div class="form">
+            <label>Email address<input class="input plain" id="role-email" type="email" autocomplete="off" /></label>
+            <div id="role-buttons" class="row-gap"></div>
+          </div>
+          <a class="btn btn-ghost" href="/team">Open the Team page</a>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    import "../scripts/admin.ts";
+  </script>
+</Base>

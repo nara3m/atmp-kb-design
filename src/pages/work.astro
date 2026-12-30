@@ -1,0 +1,61 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="My work. ATMPs Knowledge Base">
+  <div class="wrap narrow-wide">
+    <section class="intro">
+      <h1>My work</h1>
+      <p>Everything you changed or checked and have not published yet. It is stored only in this browser.</p>
+    </section>
+
+    <p id="message" class="notice" role="status" hidden></p>
+    <p id="state-loading" class="meta">Loading.</p>
+    <section id="state-unconfigured" class="card card-body" hidden><p>Sign in is not set up yet.</p></section>
+    <section id="state-signin" class="card card-body" hidden><p>Please <a href="/account">sign in</a> first.</p></section>
+    <section id="state-denied" class="card card-body" hidden><p>This page is only for approved editors with a confirmed email address.</p></section>
+
+    <div id="state-ready" class="stack" hidden>
+      <div id="workbar"></div>
+
+      <section class="card search-panel">
+        <div>
+          <label for="open-record">Open a record to edit</label>
+          <div class="input-wrap suggest-host">
+            <input id="open-record" class="input plain" type="text" placeholder="Type a name, an alias, or an id" />
+          </div>
+        </div>
+        <div class="row-gap">
+          <a id="new-record" class="btn btn-primary" href="/edit?new=1">Create a new record</a>
+          <a class="btn btn-secondary" href="/review">Review records</a>
+        </div>
+      </section>
+
+      <section id="bulk-card" class="card" hidden>
+        <div class="card-head"><h2 class="section-title">Load many records from files</h2></div>
+        <div class="card-body stack">
+          <p class="meta">Load Excel files or JSON files. Each record becomes a changed record that you can check here before you publish. Download a template to see the layout. A record with an Id replaces that record. A record without an Id becomes a new record.</p>
+          <div class="row-gap">
+            <button type="button" class="btn btn-secondary" id="bulk-excel">Download the Excel template</button>
+            <button type="button" class="btn btn-secondary" id="bulk-json">Download the JSON template</button>
+            <button type="button" class="btn btn-primary" id="bulk-pick">Choose files to load</button>
+            <input type="file" id="bulk-files" accept=".xlsx,.json" multiple hidden />
+          </div>
+          <div id="bulk-result" class="stack"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head head-row"><h2 class="section-title">Changed records</h2><span class="chip" id="draft-count">0</span></div>
+        <ul class="people" id="draft-list"></ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head head-row"><h2 class="section-title">Records you will check</h2><span class="chip" id="check-count">0</span></div>
+        <ul class="people" id="check-list"></ul>
+      </section>
+    </div>
+  </div>
+  <script>
+    import "../scripts/work.ts";
+  </script>
+</Base>

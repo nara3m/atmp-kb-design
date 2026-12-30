@@ -1,0 +1,50 @@
+---
+import type { FieldDef } from "../lib/schema";
+import { countryName } from "../lib/countries";
+import { facetId, searchLink, valueKey } from "../lib/facets.ts";
+
+interface Props {
+  fields: FieldDef[];
+  data: Record<string, any> | undefined;
+  skip?: string[];
+  section: string;
+}
+const { fields, data, skip = [], section } = Astro.props;
+// Readers only see fields that have a value.
+const shown = fields.filter((f) => !skip.includes(f.key) && data && data[f.key] !== undefined);
+// A value that can be filtered on becomes a link to the search page with that filter chosen.
+const link = (f: FieldDef, v: string) => {
+  const id = facetId(section, f);
+  return id ? searchLink(id, valueKey(f, v)) : null;
+};
+---
+{
+  shown.length > 0 && (
+    <dl class="fields">
+      {shown.map((f) => (
+        <div class:list={["field", { "field-wide": f.kind === "longtext" }]}>
+          <dt>{f.label}</dt>{" "}
+          <dd>
+            {f.kind === "tags" && (
+              <ul class="chips">
+                {data[f.key].map((v) => (
+                  <li>{link(f, v) ? <a class="chip" href={link(f, v)}>{v}</a> : <span class="chip">{v}</span>}</li>
+                ))}
+              </ul>
+            )}
+            {f.kind === "countries" && (
+              <ul class="chips">
+                {data[f.key].map((c) => (
+                  <li>{link(f, c) ? <a class="chip" href={link(f, c)} title={countryName(c)}>{c}</a> : <span class="chip" title={countryName(c)}>{c}</span>}</li>
+                ))}
+              </ul>
+            )}
+            {f.kind === "suggest" && (link(f, data[f.key]) ? <a class="facet-link" href={link(f, data[f.key])}>{data[f.key]}</a> : data[f.key])}
+            {f.kind === "email" && <a href={`mailto:${data[f.key]}`}>{data[f.key]}</a>}
+            {!["tags", "countries", "suggest", "email"].includes(f.kind) && data[f.key]}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

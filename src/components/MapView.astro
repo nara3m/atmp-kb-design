@@ -1,0 +1,59 @@
+---
+import { filterLink } from "../lib/overview.ts";
+import type { RegionMap } from "../lib/map.ts";
+
+interface Props {
+  maps: RegionMap[];
+}
+const { maps } = Astro.props;
+const sets = [
+  { id: "studies", facet: "clinical.countries", unit: "studies", button: "Study countries" },
+  { id: "origin", facet: "basic.originCountries", unit: "records", button: "Countries of origin" },
+] as const;
+const regions = [
+  { id: "europe", button: "Europe" },
+  { id: "world", button: "World" },
+] as const;
+---
+<div class="map" data-dataset="studies" data-region="europe">
+  <div class="map-controls">
+    <div class="segmented" role="group" aria-label="What the map shows">
+      {sets.map((s, i) => <button type="button" class="btn btn-ghost" data-dataset-button={s.id} aria-pressed={String(i === 0)}>{s.button}</button>)}
+    </div>
+    <div class="segmented" role="group" aria-label="Which part of the world">
+      {regions.map((r, i) => <button type="button" class="btn btn-ghost" data-region-button={r.id} aria-pressed={String(i === 0)}>{r.button}</button>)}
+    </div>
+  </div>
+
+  {maps.map((m) => (
+    <svg class="map-svg" data-region={m.id} viewBox={`0 0 ${m.width} ${m.height}`} role="group" aria-label={`Map of ${m.id === "europe" ? "Europe" : "the world"} with a number on each country`}>
+      <g class="land">
+        {m.paths.map((p) => <path d={p.d} class:list={["country", { "has-data": p.hasData }]} />)}
+      </g>
+      {sets.map((s) => (
+        <g class="layer" data-dataset={s.id}>
+          {m.bubbles[s.id].map((b) => (
+            <a href={filterLink(s.facet, b.key)} aria-label={`${b.name}, ${b.count} ${s.unit}. Open the records.`}>
+              <title>{`${b.name}, ${b.count} ${s.unit}`}</title>
+              <circle class="bubble" cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={b.r.toFixed(1)} />
+              <text class="bubble-text" x={b.x.toFixed(1)} y={b.y.toFixed(1)} font-size={b.r > 24 ? 15 : 12}>{b.count}</text>
+            </a>
+          ))}
+        </g>
+      ))}
+    </svg>
+  ))}
+
+  {maps.map((m) =>
+    sets.map((s) =>
+      m.off[s.id].length > 0 && (
+        <div class="map-off" data-region={m.id} data-dataset={s.id}>
+          <span class="meta">Not shown on this view</span>
+          <ul class="chips">
+            {m.off[s.id].map((item) => <li><a class="chip" href={filterLink(s.facet, item.key)}>{item.label} {item.count}</a></li>)}
+          </ul>
+        </div>
+      )
+    )
+  )}
+</div>

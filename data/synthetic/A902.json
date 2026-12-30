@@ -1,0 +1,32 @@
+{
+  "id": "A902",
+  "title": "Demo Tissue Product Three",
+  "basic": {
+    "originCountries": [
+      "NL"
+    ],
+    "atmpType": "TEP",
+    "cellSource": [
+      "Non-viral",
+      "Autologous"
+    ],
+    "cellType": "Chondrocytes",
+    "route": [
+      "Implantation"
+    ],
+    "disease": "Demo cartilage defects"
+  },
+  "clinical": [
+    {
+      "studyId": "2018-003333-44",
+      "phase": "Phase III",
+      "status": "Completed",
+      "sponsor": "Universit\u00e9 Demo",
+      "sponsorType": "Non-Commercial",
+      "countries": [
+        "NL",
+        "BE"
+      ]
+    }
+  ]
+}

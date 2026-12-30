@@ -1,0 +1,93 @@
+---
+import Base from "../layouts/Base.astro";
+import BarChart from "../components/BarChart.astro";
+import MapView from "../components/MapView.astro";
+import { loadRecords } from "../lib/records";
+import { overviewFromDemo, overviewFromRecords, filterLink } from "../lib/overview.ts";
+import { buildMaps } from "../lib/map.ts";
+
+const overview = process.env.OVERVIEW_DEMO === "1" ? overviewFromDemo() : overviewFromRecords(loadRecords());
+const group = (id: string) => overview.groups.find((g) => g.id === id);
+const maps = buildMaps(group("clinical.countries")?.items ?? [], group("basic.originCountries")?.items ?? []);
+const n = (v: number) => v.toLocaleString("en-GB");
+const stats = [
+  { label: "Records", value: overview.totals.records },
+  { label: "Clinical studies", value: overview.totals.studies },
+  { label: "Study countries", value: overview.totals.studyCountries },
+  { label: "Countries of origin", value: overview.totals.originCountries },
+];
+
+// One block for each section that has filter values. Sections with nothing to show are left out.
+const blocks: { key: string; label: string; unit: string; groups: typeof overview.groups }[] = [];
+for (const g of overview.groups) {
+  let block = blocks.find((b) => b.key === g.sectionKey);
+  if (!block) {
+    block = { key: g.sectionKey, label: g.sectionLabel, unit: g.unit, groups: [] };
+    blocks.push(block);
+  }
+  block.groups.push(g);
+}
+const topCountries = (group("clinical.countries")?.items ?? []).slice(0, 5);
+---
+<Base title="ATMPs Knowledge Base" description="Maps and charts that show what the ATMPs knowledge base holds.">
+  <div class="wrap">
+    <section class="intro">
+      <h1>Overview</h1>
+      <p>See what the knowledge base holds. Every bar, number, and country opens the matching records.</p>
+      <div class="row-gap intro-actions">
+        <a class="btn btn-primary" href="/search">Search records</a>
+        {blocks.length > 0 && <nav class="jump" aria-label="Jump to a section">{blocks.map((b) => <a class="chip" href={`#${b.key}`}>{b.label}</a>)}</nav>}
+      </div>
+    </section>
+
+    {overview.demo && <p class="notice">These are demo numbers and they do not come from the records yet. They will change to the real numbers when the demo setting is turned off.</p>}
+
+    <ul class="stats">
+      {stats.map((s) => (
+        <li class="card stat">
+          <span class="stat-value">{n(s.value)}</span>
+          <span class="stat-label">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+
+    <section class="card map-card" aria-labelledby="map-title">
+      <div class="card-head head-row">
+        <h2 class="section-title" id="map-title">Where studies take place</h2>
+        <span class="meta">Select a number to see the records</span>
+      </div>
+      <div class="card-body">
+        <MapView maps={maps} />
+      </div>
+      {topCountries.length > 0 && (
+        <div class="card-body top-list">
+          <span class="meta">Most studies</span>
+          <ul class="chips">
+            {topCountries.map((c) => <li><a class="chip" href={filterLink("clinical.countries", c.key)}>{c.label} {n(c.count)}</a></li>)}
+          </ul>
+        </div>
+      )}
+    </section>
+
+    {blocks.map((b) => (
+      <section class="overview-block" id={b.key} aria-labelledby={`${b.key}-title`}>
+        <div class="overview-head">
+          <h2 class="overview-heading" id={`${b.key}-title`}>{b.label}</h2>
+          <p class="meta">Counts are {b.unit}. Every bar opens the matching records.</p>
+        </div>
+        <div class="grid-cards charts">
+          {b.groups.map((g) => <BarChart group={g} />)}
+        </div>
+      </section>
+    ))}
+
+    <p class="meta foot-note">Study counts add one for each study, so a study run in three countries counts once in each of them. The search page lists the records that those studies belong to, so its list is shorter than the number you selected. Counts for records add one for each record. All lists are built from the records every time the site is published.</p>
+  </div>
+  <script is:inline>
+    // Older links to a search, such as /?f=basic.route~intravenous, still work.
+    if (/[?&](f|q)=/.test(location.search)) location.replace("/search" + location.search);
+  </script>
+  <script>
+    import "../scripts/overview.ts";
+  </script>
+</Base>

@@ -1,0 +1,114 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Account. ATMPs Knowledge Base">
+  <div class="wrap narrow">
+    <section class="intro">
+      <h1>Account</h1>
+      <p>Create a free account to support this project, or sign in if you already have one.</p>
+    </section>
+
+    <p id="message" class="notice" role="status" hidden></p>
+
+    <p id="state-loading" class="meta">Loading.</p>
+
+    <section id="state-unconfigured" class="card card-body" hidden>
+      <h2 class="section-title">Sign in is not set up yet</h2>
+      <p class="meta">The site owner still needs to finish the server setup. Reading records works without an account.</p>
+    </section>
+
+    <section id="state-out" class="card" hidden>
+      <div class="card-head modes">
+        <button type="button" class="btn btn-ghost" data-mode="signin" aria-pressed="true">Sign in</button>
+        <button type="button" class="btn btn-ghost" data-mode="signup" aria-pressed="false">Create account</button>
+        <button type="button" class="btn btn-ghost" data-mode="reset" aria-pressed="false">Forgot password</button>
+      </div>
+      <div class="card-body">
+        <form id="form-signin" class="form" hidden>
+          <label>Email<input class="input plain" name="email" type="email" autocomplete="email" required /></label>
+          <label>Password<input class="input plain" name="password" type="password" autocomplete="current-password" required /></label>
+          <button class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+
+        <form id="form-signup" class="form" hidden>
+          <label>Full name<input class="input plain" name="name" type="text" autocomplete="name" maxlength="120" required /></label>
+          <label>Affiliation<input class="input plain" name="affiliation" type="text" autocomplete="organization" maxlength="200" required /></label>
+          <label>Email<input class="input plain" name="email" type="email" autocomplete="email" required /></label>
+          <label>Password<input class="input plain" name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
+          <p class="meta">Your name, affiliation, and visits are recorded to run the site and to show funders how it is used. Read the <a href="/privacy">privacy notice</a>. Reading records never needs an account.</p>
+          <button class="btn btn-primary" type="submit">I agree and create my account</button>
+        </form>
+
+        <form id="form-reset" class="form" hidden>
+          <label>Email<input class="input plain" name="email" type="email" autocomplete="email" required /></label>
+          <button class="btn btn-primary" type="submit">Send a reset link</button>
+        </form>
+        <form id="form-newpass" class="form" hidden>
+          <label>New password<input class="input plain" name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
+          <button class="btn btn-primary" type="submit">Set the new password</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="state-in" class="stack" hidden>
+      <section class="card">
+        <div class="card-head"><h2 class="section-title">Your account</h2></div>
+        <div class="card-body stack">
+          <div>
+            <div class="person-name" id="who-name"></div>
+            <div class="meta" id="who-email"></div>
+          </div>
+          <ul class="chips">
+            <li class="chip" id="chip-verified"></li>
+            <li class="chip chip-accent" id="chip-access"></li>
+          </ul>
+          <p id="access-text"></p>
+          <div id="verify-box" class="notice" hidden>
+            <p>We sent a message to confirm your email address. Open the link in it on this device while signed in, then press the button below. Check your spam folder if you do not see it.</p>
+            <div class="row-gap">
+              <button type="button" class="btn btn-primary" id="recheck">I have confirmed my email</button>
+              <button type="button" class="btn btn-secondary" id="resend">Send the message again</button>
+            </div>
+          </div>
+          <div class="row-gap">
+            <a id="link-continue" class="btn btn-primary" href="/" hidden>Continue reading</a>
+            <a id="link-team" class="btn btn-secondary" href="/team" hidden>Manage the team</a>
+            <a id="link-admin" class="btn btn-secondary" href="/admin" hidden>Admin</a>
+            <button type="button" class="btn btn-secondary" id="sign-out">Sign out</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 class="section-title">Your details</h2></div>
+        <div class="card-body">
+          <form id="form-profile" class="form">
+            <label>Full name<input class="input plain" id="profile-name" name="name" type="text" maxlength="120" required /></label>
+            <label>Affiliation<input class="input plain" id="profile-affiliation" name="affiliation" type="text" maxlength="200" required /></label>
+            <button class="btn btn-primary" type="submit">Save details</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 class="section-title">Delete your account</h2></div>
+        <div class="card-body stack">
+          <p class="meta">This removes your profile and your visit records. It cannot be undone.</p>
+          <button type="button" class="btn btn-danger" id="delete-start">Delete my account</button>
+          <div id="delete-confirm" hidden>
+            <form id="form-delete" class="form">
+              <label>Enter your password to confirm<input class="input plain" name="password" type="password" autocomplete="current-password" required /></label>
+              <div class="row-gap">
+                <button type="submit" class="btn btn-danger">Delete everything now</button>
+                <button type="button" class="btn btn-ghost" id="delete-cancel">Keep my account</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    import "../scripts/account.ts";
+  </script>
+</Base>

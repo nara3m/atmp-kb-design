@@ -1,0 +1,52 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base title="Review. ATMPs Knowledge Base">
+  <div class="wrap">
+    <nav class="crumbs">
+      <a class="btn btn-ghost" id="back-link" href="/work"><Icon name="back" /><span id="back-label">Back</span></a>
+    </nav>
+    <section class="intro">
+      <h1>Review</h1>
+      <p>Read a record and mark it as checked. You cannot check a record that you edited yourself.</p>
+    </section>
+
+    <p id="message" class="notice" role="status" hidden></p>
+    <p id="state-loading" class="meta">Loading.</p>
+    <section id="state-unconfigured" class="card card-body" hidden><p>Sign in is not set up yet.</p></section>
+    <section id="state-signin" class="card card-body" hidden><p>Please <a href="/account">sign in</a> first.</p></section>
+    <section id="state-denied" class="card card-body" hidden><p>Reviewing is only for approved editors with a confirmed email address.</p></section>
+
+    <div id="state-ready" class="stack" hidden>
+      <div id="workbar"></div>
+
+      <div id="list-view" class="stack" hidden>
+        <section class="card search-panel">
+          <div class="row-gap">
+            <div class="segmented" role="group" aria-label="Which records">
+              <button type="button" class="btn btn-ghost" data-show="open" aria-pressed="true">Needs checking</button>
+              <button type="button" class="btn btn-ghost" data-show="done" aria-pressed="false">Already checked</button>
+            </div>
+            <span id="review-count" class="meta"></span>
+          </div>
+          <label for="review-filter">Find a record</label>
+          <input id="review-filter" class="input plain" type="text" placeholder="Type a name, an id, or a disease" />
+        </section>
+        <ul id="review-list" class="record-list"></ul>
+      </div>
+
+      <div id="single-view" class="stack" hidden>
+        <section class="card card-body stack">
+          <div id="review-lines"></div>
+          <div id="review-actions" class="row-gap"></div>
+        </section>
+        <div id="review-record"></div>
+        <a class="btn btn-ghost" href="/review">Back to the list</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    import "../scripts/review.ts";
+  </script>
+</Base>

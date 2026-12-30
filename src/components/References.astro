@@ -1,0 +1,29 @@
+---
+import Icon from "./Icon.astro";
+import { shortUrl } from "../lib/links";
+
+interface Props {
+  items: Record<string, any>[];
+}
+const { items } = Astro.props;
+---
+<ol class="refs card-body">
+  {items.map((r) => (
+    <li>
+      <span class="ref-title">
+        {r.year && <span>{r.year}. </span>}
+        {r.title}
+      </span>
+      {r.url && (
+        <>
+          {" "}
+          <a class="study-link ref-url" href={r.url} title={r.url} target="_blank" rel="noopener noreferrer">
+            <span>{shortUrl(r.url)}</span>
+            <Icon name="external" small />
+          </a>
+        </>
+      )}
+      {r.notes && <div class="ref-notes">{r.notes}</div>}
+    </li>
+  ))}
+</ol>

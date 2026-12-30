@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base title="Search. ATMPs Knowledge Base">
+  <div class="wrap">
+    <section class="intro">
+      <h1>Search</h1>
+      <p>Search by name, disease, sponsor or any other words. Add filters by typing a value, for example Autologous or Germany.</p>
+    </section>
+
+    <section class="card search-panel" aria-label="Search and filters">
+      <div>
+        <label for="text-search">Search</label>
+        <div class="input-wrap">
+          <Icon name="search" />
+          <input id="text-search" class="input" type="search" placeholder="Search names, diseases, studies and more" />
+        </div>
+        <p id="search-notice" class="meta" hidden style="color: var(--muted); margin-top: 0.4rem">
+          Full text search is not available here, so only names and diseases are matched. It works on the built site.
+        </p>
+      </div>
+      <div>
+        <label for="filter-search">Add a filter</label>
+        <div class="input-wrap">
+          <Icon name="search" />
+          <input id="filter-search" class="input" type="text" placeholder="Type a value such as Autologous, Phase II or Germany" />
+        </div>
+      </div>
+      <div id="active-filters" class="chips" aria-live="polite"></div>
+    </section>
+
+    <div class="result-bar">
+      <span id="result-count">Loading.</span>
+      <button type="button" id="clear-all" class="btn btn-ghost" hidden>Clear search and filters</button>
+    </div>
+
+    <ul id="results" class="record-list"></ul>
+    <noscript><p class="notice">Searching needs scripts. Please turn them on in your browser.</p></noscript>
+  </div>
+  <script>
+    import "../scripts/search.ts";
+  </script>
+</Base>

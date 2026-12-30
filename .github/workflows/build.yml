@@ -1,0 +1,46 @@
+name: Build design
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: app-${{ github.run_number }}
+      NOTE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stop if real data is in this public repository
+        run: test ! -e data/records && test ! -e data/demo && ! git ls-files | grep -E '(^|/)config\.env$'
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci && npm run build
+      - name: Build the preview with dummy data
+        run: node preview/build.mjs
+        env:
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+      - name: Pack the app
+        run: |
+          jq -n --arg tag "$TAG" --arg at "$(date -u +%FT%TZ)" --arg message "${NOTE:-Built by hand}" '{tag:$tag,at:$at,message:$message}' > release.json
+          cp release.json release/render/release.json
+          mv release kb && tar -czf eu-app.tar.gz kb
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: preview-site, include-hidden-files: true }
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Publish the package
+        run: gh release create "$TAG" eu-app.tar.gz release.json --title "$TAG" --notes "${NOTE:-Built by hand}"
+      - name: Keep the five newest
+        run: gh release list --limit 100 --json tagName --jq '.[5:][].tagName' | xargs -r -n1 gh release delete --yes --cleanup-tag

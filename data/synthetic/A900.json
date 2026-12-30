@@ -1,0 +1,116 @@
+{
+  "id": "A900",
+  "title": "Demo Cell Therapy One",
+  "aliases": [
+    "Demo CT1",
+    "DCT-1"
+  ],
+  "basic": {
+    "originCountries": [
+      "DE",
+      "FR"
+    ],
+    "atmpType": "sCTMP",
+    "cellSource": [
+      "Allogeneic"
+    ],
+    "cellType": "Mesenchymal stem cells",
+    "route": [
+      "Intravenous",
+      "Intra-articular"
+    ],
+    "disease": "Demo osteoarthritis of the knee",
+    "patientCohort": [
+      "Adults (18-64 years)",
+      "Elderly (>=65 years)"
+    ],
+    "diseaseClassification": "common disease",
+    "target": "Demo target alpha",
+    "conductedTrials": "Phase I - Phase II"
+  },
+  "preclinical": {
+    "useAnimalStudies": "Yes",
+    "useNonAnimalStudies": "Yes",
+    "useComputationalStudies": "No",
+    "efficacyAssays": "Demo cartilage repair assay in a joint model. This text is made up for testing.",
+    "safetyAssays": "Demo tumorigenicity assay. This text is made up for testing.",
+    "firstDose": "The first dose was set from a demo dose finding study.",
+    "timeToApproval": "6 months",
+    "regulatorFee": "No",
+    "biggestHurdle": "Demo hurdle about manufacturing consistency.",
+    "depositData": "Yes"
+  },
+  "clinical": [
+    {
+      "studyId": "2019-001234-56",
+      "title": "A demo phase I study of Demo Cell Therapy One in adults with knee osteoarthritis",
+      "phase": "Phase I",
+      "status": "Completed",
+      "sponsor": "Universite Demo",
+      "sponsorType": "Non-Commercial",
+      "countries": [
+        "DE",
+        "FR"
+      ],
+      "piEmail": "demo.pi@example.org"
+    },
+    {
+      "studyId": "2023-500001-11-00",
+      "title": "A demo phase II study of Demo Cell Therapy One versus placebo",
+      "phase": "Phase II",
+      "status": "Ongoing",
+      "sponsor": "Demo Pharma AG",
+      "sponsorType": "Commercial",
+      "countries": [
+        "AT",
+        "DE",
+        "NL"
+      ]
+    },
+    {
+      "studyId": "NCT00000102",
+      "title": "A demo registry follow up study",
+      "phase": "Phase IV",
+      "countries": [
+        "US"
+      ]
+    }
+  ],
+  "additional": [
+    {
+      "label": "GMP ID",
+      "value": "DEMO-GMP-001"
+    },
+    {
+      "label": "Demo batch size",
+      "value": "Made up value for testing"
+    }
+  ],
+  "review": {
+    "edited": {
+      "by": "Demo Editor",
+      "at": "2026-12-01"
+    },
+    "checked": {
+      "by": "Demo Reviewer",
+      "at": "2026-12-03"
+    }
+  },
+  "references": [
+    {
+      "year": 2021,
+      "title": "A made up paper about mesenchymal cells in joints",
+      "notes": "Demo A, Demo B, Demo C",
+      "url": "https://doi.org/10.1000/demo.001"
+    },
+    {
+      "year": 2023,
+      "title": "A second made up paper without authors",
+      "url": "https://doi.org/10.1000/demo.002"
+    },
+    {
+      "title": "A made up report with no year",
+      "url": "https://github.com/example/kb/tree/main"
+    }
+  ]
+}

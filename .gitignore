@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+.astro/
+*.env
+!*.example.env
+data/records/
+data/demo/
+preview-site/
+preview-data/
