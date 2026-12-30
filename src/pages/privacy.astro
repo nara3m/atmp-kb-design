@@ -33,17 +33,17 @@ const providers = [
       <h2>What is legal basis to store data ?</h2>
       <p>To give you an account and run the site (GDPR Article 6(1)(b)). To keep website secure from bots. And to show funding bodies how much website is used (Article 6(1)(f), our legitimate interest). Reports for funders will not have your name. We do not sell data. We have no advertising.</p>
 
-      <div className="providers-list">
       <h2>Where your data is stored ?</h2>
-      {providers.map((p) => (
-        <section>
-          <h3>{p.name}</h3>
-          <p>{p.job}</p>
-          <p><strong>Company registered in:</strong> {p.registered}<br /><strong>Data stored in:</strong> {p.stored}</p>
-        </section>
-      ))}
-      </div>
-      
+       <div className="providers-list">
+        {providers.map((p) => (
+          <section>
+            <h3>{p.name}</h3>
+            <p>{p.job}</p>
+            <p><strong>Company registered in:</strong> {p.registered}<br /><strong>Data stored in:</strong> {p.stored}</p>
+          </section>
+        ))}
+       </div>
+
       <p>All five companies are registered in the European Union. Data is stored in the European Economic Area: in European Union countries and, for emails sent through the second email service, possibly in Norway.</p>
       <p>The site design is built with GitHub, a United States company. No account or visit data is sent there. Our domain name is managed with Cloudflare, a United States company, which answers the lookup of our web address but does not carry the website traffic.</p>
 
