@@ -25,14 +25,25 @@ async function passwordMatches(password: string, stored: string) {
 const tries = new Map<string, { n: number; until: number }>();
 export function limit(key: string, max: number, minutes: number) {
   const now = Date.now();
-  if (tries.size > 5000) for (const [k, v] of tries) if (v.until < now) tries.delete(k);
+  if (tries.size > 20000) {
+    for (const [k, v] of tries) if (v.until < now) tries.delete(k);
+    // Still full of made up keys: forget the oldest, so memory stays bounded.
+    for (const k of tries.keys()) if (tries.size > 15000) tries.delete(k); else break;
+  }
   const hit = tries.get(key);
   if (!hit || hit.until < now) return void tries.set(key, { n: 1, until: now + minutes * 60000 });
   if (++hit.n > max) throw new HttpError(429, "Too many tries. Please wait and try again.");
 }
 
+// Counts wrong passwords only, so people who type theirs correctly never use up the shared allowance.
+const failures = (key: string) => {
+  const hit = tries.get(key);
+  return hit && hit.until > Date.now() ? hit.n : 0;
+};
+
 const clean = (v: unknown, max: number, what: string) => {
-  const text = typeof v === "string" ? v.trim() : "";
+  // Line breaks and other control characters would end up in the change history.
+  const text = typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").trim() : "";
   if (!text || text.length > max) throw new HttpError(400, `Please give your ${what}.`);
   return text;
 };
@@ -67,12 +78,14 @@ async function mailLink(env: Env, uid: string, email: string, kind: "verify" | "
   }
 }
 
-export async function signup(env: Env, body: Record<string, unknown>) {
+export async function signup(env: Env, body: Record<string, unknown>, from = "") {
   const name = clean(body.name, 120, "name");
   const affiliation = clean(body.affiliation, 200, "affiliation");
   const email = cleanEmail(body.email);
   const password = cleanPassword(body.password);
-  limit("signup", 30, 60);
+  limit(`signup ${from}`, 20, 60);
+  limit("signup", 40, 60);
+  limit("signup day", 80, 1440);
   const uid = crypto.randomBytes(14).toString("hex");
   const made = await q(
     "insert into users (uid, email, pass, name, affiliation, consent_version) values ($1,$2,$3,$4,$5,$6) on conflict (email) do nothing returning uid",
@@ -84,12 +97,19 @@ export async function signup(env: Env, body: Record<string, unknown>) {
   return newLogin(uid);
 }
 
-export async function signin(body: Record<string, unknown>) {
+export async function signin(body: Record<string, unknown>, from = "") {
   const email = cleanEmail(body.email);
-  limit(`signin ${email}`, 10, 15);
+  // Per account and address, so a stranger elsewhere cannot lock the owner out.
+  limit(`signin ${email} ${from}`, 10, 15);
+  // Guessing one password on many accounts, or one account from many addresses.
+  if (failures(`wrong ${from}`) >= 100 || failures(`wrong ${email}`) >= 100) throw new HttpError(429, "Too many tries. Please wait and try again.");
   const [user] = await q("select uid, pass from users where email = $1", [email]);
   const good = user && typeof body.password === "string" && (await passwordMatches(body.password, user.pass));
-  if (!good) throw new HttpError(400, "The email or password is not right.");
+  if (!good) {
+    limit(`wrong ${from}`, 1000, 15);
+    limit(`wrong ${email}`, 1000, 60);
+    throw new HttpError(400, "The email or password is not right.");
+  }
   await makeFirstAdmin(user.uid);
   return newLogin(user.uid);
 }
@@ -105,12 +125,16 @@ async function makeFirstAdmin(uid: string) {
   await q("update users set role = 'admin', approved = true, declined = false where uid = $1 and email = $2 and verified and decided_at is null", [uid, adminEmail]);
 }
 
-export async function forgot(env: Env, body: Record<string, unknown>) {
+export async function forgot(env: Env, body: Record<string, unknown>, from = "") {
   const email = cleanEmail(body.email);
+  limit(`forgot ${from}`, 30, 60);
   limit(`mail ${email}`, 3, 60);
-  limit("mail", 100, 1440);
   const [user] = await q("select uid from users where email = $1", [email]);
-  if (user) await mailLink(env, user.uid, email, "reset").catch((err) => console.error(err.message));
+  // Only messages that are really sent count, so made up addresses cannot block everyone's reset.
+  if (user) {
+    limit("mail", 100, 1440);
+    await mailLink(env, user.uid, email, "reset").catch((err) => console.error(err.message));
+  }
   return { ok: true };
 }
 
@@ -148,13 +172,13 @@ export async function updateOwnProfile(caller: Caller, body: Record<string, unkn
 
 // Asked again before anything that changes the code of the site.
 export async function confirmPassword(caller: Caller, password: unknown) {
-  limit(`signin ${caller.email}`, 10, 15);
+  limit(`confirm ${caller.uid}`, 10, 15);
   const [user] = await q("select pass from users where uid = $1", [caller.uid]);
   if (typeof password !== "string" || !(await passwordMatches(password, user.pass))) throw new HttpError(400, "The password is not right.");
 }
 
 export async function deleteAccount(caller: Caller, body: Record<string, unknown>) {
-  limit(`signin ${caller.email}`, 10, 15);
+  limit(`confirm ${caller.uid}`, 10, 15);
   const [user] = await q("select pass from users where uid = $1", [caller.uid]);
   if (typeof body.password !== "string" || !(await passwordMatches(body.password, user.pass))) throw new HttpError(400, "The password is not right.");
   await q("delete from users where uid = $1", [caller.uid]); // visits and logins go with it

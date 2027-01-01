@@ -183,7 +183,8 @@ function render(user: User | null) {
     $("chip-access").textContent = access;
     $("access-text").textContent = text;
     const next = new URLSearchParams(location.search).get("next");
-    if (next && next.startsWith("/") && !next.startsWith("//")) {
+    // Only pages of this site. The browser reads addresses such as /\\other.site as another site.
+    if (next && next.startsWith("/") && new URL(next, location.origin).origin === location.origin) {
       ($("link-continue") as HTMLAnchorElement).href = next;
       show("link-continue", true);
     }

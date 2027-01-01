@@ -36,11 +36,21 @@ jobs:
           jq -n --arg tag "$TAG" --arg at "$(date -u +%FT%TZ)" --arg message "${NOTE:-Built by hand}" '{tag:$tag,at:$at,message:$message}' > release.json
           cp release.json release/render/release.json
           mv release kb && tar -czf eu-app.tar.gz kb
+      - name: Sign the package
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          node -e '
+            const fs = require("fs"), crypto = require("crypto");
+            if (!process.env.SIGNING_KEY) { console.log("No SIGNING_KEY secret, so the package is not signed."); process.exit(0); }
+            const key = crypto.createPrivateKey({ key: Buffer.from(process.env.SIGNING_KEY.trim(), "base64"), format: "der", type: "pkcs8" });
+            fs.writeFileSync("eu-app.sig", crypto.sign(null, fs.readFileSync("eu-app.tar.gz"), key).toString("base64"));
+          '
       - uses: actions/upload-pages-artifact@v3
         with: { path: preview-site, include-hidden-files: true }
       - id: deploy
         uses: actions/deploy-pages@v4
       - name: Publish the package
-        run: gh release create "$TAG" eu-app.tar.gz release.json --title "$TAG" --notes "${NOTE:-Built by hand}"
+        run: gh release create "$TAG" eu-app.tar.gz release.json $(ls eu-app.sig 2>/dev/null) --title "$TAG" --notes "${NOTE:-Built by hand}"
       - name: Keep the five newest
         run: gh release list --limit 100 --json tagName --jq '.[5:][].tagName' | xargs -r -n1 gh release delete --yes --cleanup-tag

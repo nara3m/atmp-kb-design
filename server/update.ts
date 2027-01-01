@@ -1,5 +1,6 @@
 // Design updates. GitHub builds a package, and an admin chooses to install it here.
 // The "render" folder (pages, styles, browser scripts) and server.mjs are replaced.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -56,6 +57,20 @@ export async function updateInfo(env: Env) {
 
 let busy = false;
 
+// The signature is made by the GitHub build with a key kept in its secrets.
+async function checkSignature(env: Env, tag: string, file: Buffer) {
+  const signature = await download(`${releases(env)}/download/${tag}/eu-app.sig`, 1000);
+  if (!signature) throw new HttpError(502, "That release is not signed, so it was not installed.");
+  let good = false;
+  try {
+    const key = crypto.createPublicKey({ key: Buffer.from(env.DESIGN_PUBLIC_KEY, "base64"), format: "der", type: "spki" });
+    good = crypto.verify(null, file, key, Buffer.from(signature.toString("utf8").trim(), "base64"));
+  } catch {
+    throw new HttpError(500, "DESIGN_PUBLIC_KEY in config.env is not a valid key.");
+  }
+  if (!good) throw new HttpError(502, "The signature does not match, so the package was not installed.");
+}
+
 export async function install(env: Env, tag: unknown) {
   if (!env.DESIGN_REPO) throw new HttpError(400, "Design updates are not set up yet.");
   if (busy || buildStatus().installing) throw new HttpError(409, "An install is already running.");
@@ -66,6 +81,7 @@ export async function install(env: Env, tag: unknown) {
     if (!release || release.tag !== tag) throw new HttpError(409, "A newer version appeared. Reload the page and check it.");
     const file = await download(`${releases(env)}/download/${release.tag}/eu-app.tar.gz`, 40 * 1024 * 1024);
     if (!file) throw new HttpError(502, "That release has no package.");
+    if (env.DESIGN_PUBLIC_KEY) await checkSignature(env, release.tag, file);
     const folder = path.join(appFolder(), ".update");
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder);
@@ -74,6 +90,11 @@ export async function install(env: Env, tag: unknown) {
     await promisify(execFile)("tar", ["-xzf", archive, "-C", folder]);
     const code = path.join(folder, "kb");
     if (!fs.existsSync(path.join(code, "render/server/entry.mjs")) || !fs.existsSync(path.join(code, "server.mjs"))) throw new HttpError(502, "That package is not complete.");
+    // A signed package carries its own number, so an older one cannot be passed off as new.
+    if (env.DESIGN_PUBLIC_KEY) {
+      const inside = JSON.parse(fs.readFileSync(path.join(code, "render/release.json"), "utf8")).tag;
+      if (inside !== release.tag) throw new HttpError(502, "That package belongs to another release, so it was not installed.");
+    }
     requestInstall(code);
     return { ok: true };
   } finally {

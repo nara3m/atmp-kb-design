@@ -136,7 +136,17 @@ const types: Record<string, string> = {
   ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".png": "image/png", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json",
 };
 
+// Sent with every answer. The browser then refuses framing, outside scripts and sending data to other sites.
+export const SECURITY_HEADERS: Record<string, string> = {
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "same-origin",
+  "Strict-Transport-Security": "max-age=31536000",
+};
+
 export function serve(req: IncomingMessage, res: ServerResponse) {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
   if (req.method !== "GET" && req.method !== "HEAD") return void res.writeHead(405).end();
   let url: string;
   try {
@@ -144,6 +154,8 @@ export function serve(req: IncomingMessage, res: ServerResponse) {
   } catch {
     return void res.writeHead(400).end();
   }
+  // A zero byte in an address would stop the whole server.
+  if (url.includes("\0")) return void res.writeHead(400).end();
   const root = file("site");
   let target = path.join(root, path.normalize(url));
   if (url === "/") target = path.join(root, "index.html");
@@ -162,8 +174,6 @@ export function serve(req: IncomingMessage, res: ServerResponse) {
     const headers: Record<string, string> = {
       "Content-Type": types[path.extname(target)] || "application/octet-stream",
       "Cache-Control": url.startsWith("/_astro/") ? "public, max-age=31536000, immutable" : "no-cache",
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "same-origin",
       ETag: etag,
       Vary: "Accept-Encoding",
     };

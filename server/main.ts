@@ -53,6 +53,7 @@ const env: Env = {
   PUBLIC_URL: (process.env.PUBLIC_URL || "").replace(/\/+$/, ""),
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
   DESIGN_REPO: process.env.DESIGN_REPO || "",
+  DESIGN_PUBLIC_KEY: process.env.DESIGN_PUBLIC_KEY || "",
   DESIGN_SITE: process.env.DESIGN_SITE || "https://github.com",
 };
 const missing = (["DATABASE_URL", "REPO_URL", "REPO", "REPO_TOKEN", "LETTERMINT_TOKEN", "AHASEND_ACCOUNT_ID", "AHASEND_API_KEY", "MAIL_FROM", "PUBLIC_URL", "ADMIN_EMAIL"] as const).filter((k) => !env[k]);
@@ -91,29 +92,56 @@ const site = await import("./site.ts");
 setAdminEmail(env.ADMIN_EMAIL);
 site.openSite(env, appDir, path.resolve(appDir, process.env.DATA_DIR || "../kb-data"));
 
+// Only publishing by a signed in editor may send a lot. Everything else is a few lines of text.
 const MAX_BODY = 6 * 1024 * 1024;
+const SMALL_BODY = 32 * 1024;
+const { identify, requireRole } = await import("./auth.ts");
+
+// alwaysdata writes the visitor address into this header and removes any value the visitor sent.
+const addressOf = (req: http.IncomingMessage) => String(req.headers["x-real-ip"] || req.socket.remoteAddress || "");
+
+async function maxBody(req: http.IncomingMessage) {
+  if (!/^\/api\/publish\/*(\?|$)/.test(req.url!) || !req.headers.authorization) return SMALL_BODY;
+  try {
+    // Checked before a single byte of the upload is kept.
+    requireRole(await identify(new Request("http://localhost/", { headers: { Authorization: req.headers.authorization } })), "editor");
+    return MAX_BODY;
+  } catch {
+    return SMALL_BODY;
+  }
+}
 
 async function api(req: http.IncomingMessage, res: http.ServerResponse) {
   const chunks: Buffer[] = [];
   let size = 0;
+  const allowed = await maxBody(req);
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > MAX_BODY) return void res.writeHead(413, { "Content-Type": "application/json" }).end('{"error":"That is too large. Publish fewer records at a time."}');
+    if (size > allowed) return void res.writeHead(413, { "Content-Type": "application/json" }).end('{"error":"That is too large. Publish fewer records at a time."}');
     chunks.push(chunk);
   }
-  const headers = new Headers();
+  const headers = new Headers({ "x-client-address": addressOf(req) });
   if (req.headers.authorization) headers.set("Authorization", req.headers.authorization);
   const hasBody = req.method !== "GET" && req.method !== "HEAD";
   const request = new Request(new URL(req.url!, "http://localhost"), { method: req.method, headers, body: hasBody ? Buffer.concat(chunks) : undefined });
   const answer = await handle(request, env);
-  res.writeHead(answer.status, Object.fromEntries(answer.headers)).end(Buffer.from(await answer.arrayBuffer()));
+  res.writeHead(answer.status, { ...site.SECURITY_HEADERS, ...Object.fromEntries(answer.headers) }).end(Buffer.from(await answer.arrayBuffer()));
 }
 
 const server = http.createServer((req, res) => {
-  if (!req.url?.startsWith("/api/")) return site.serve(req, res);
-  api(req, res).catch((err) => {
+  const failed = (err: unknown) => {
     console.error(err);
     res.destroy();
-  });
+  };
+  // One bad request must never stop the server.
+  try {
+    if (!req.url?.startsWith("/api/")) return site.serve(req, res);
+    api(req, res).catch(failed);
+  } catch (err) {
+    failed(err);
+  }
 });
+// Slow senders are cut off, so they cannot pile up.
+server.headersTimeout = 20000;
+server.requestTimeout = 120000;
 server.listen(Number(process.env.PORT || 8100), process.env.IP || process.env.HOST || "0.0.0.0", () => console.log("The server is running."));

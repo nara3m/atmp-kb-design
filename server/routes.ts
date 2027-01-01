@@ -78,6 +78,8 @@ async function approve(caller: Caller, request: Request) {
   mayAssign(caller, "viewer", role);
   const target = await getProfile(uid);
   if (!target) throw new HttpError(404, "That user was not found.");
+  // Approving is only for people who are not approved yet. Changing a role has its own checks.
+  if (target.approved) throw new HttpError(400, "That user is already approved.");
   await updateProfile(uid, { approved: true, declined: false, role, decidedBy: caller.uid });
   return json({ ok: true });
 }
@@ -132,15 +134,17 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const route = `${request.method} ${url.pathname.replace(/\/+$/, "")}`;
 
+    const from = request.headers.get("x-client-address") || "";
+
     switch (route) {
       case "GET /api/health":
         return json({ ok: true });
       case "POST /api/auth/signup":
-        return json(await auth.signup(env, await readBody(request)));
+        return json(await auth.signup(env, await readBody(request), from));
       case "POST /api/auth/signin":
-        return json(await auth.signin(await readBody(request)));
+        return json(await auth.signin(await readBody(request), from));
       case "POST /api/auth/forgot":
-        return json(await auth.forgot(env, await readBody(request)));
+        return json(await auth.forgot(env, await readBody(request), from));
       case "POST /api/auth/reset":
         return json(await auth.reset(await readBody(request)));
       case "POST /api/auth/signout":
@@ -193,8 +197,9 @@ export async function handle(request: Request, env: Env): Promise<Response> {
       case "GET /api/admin/usage":
         requireRole(caller, "admin");
         return json(await usage(Number(url.searchParams.get("days") || "30")));
-      case "GET /api/admin/backup":
+      case "POST /api/admin/backup":
         requireRole(caller, "admin");
+        await auth.confirmPassword(caller, (await readBody(request)).password);
         return json(await backup());
       case "GET /api/admin/update":
         requireRole(caller, "admin");

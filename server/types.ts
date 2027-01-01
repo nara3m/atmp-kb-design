@@ -12,6 +12,7 @@ export interface Env {
   PUBLIC_URL: string;
   ADMIN_EMAIL: string;
   DESIGN_REPO: string;
+  DESIGN_PUBLIC_KEY: string;
   DESIGN_SITE: string;
 }
 

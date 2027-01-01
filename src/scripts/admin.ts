@@ -125,9 +125,13 @@ function setupUpdates() {
 }
 
 function setup() {
-  $("backup").addEventListener("click", async () => {
+  const backupForm = $<HTMLFormElement>("backup-form");
+  backupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
     try {
-      const data = await api("/api/admin/backup");
+      const password = String(new FormData(backupForm).get("password") ?? "");
+      const data = await api("/api/admin/backup", "POST", { password });
+      backupForm.reset();
       const link = el("a");
       link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
       link.download = `kb-backup-${new Date().toISOString().slice(0, 10)}.json`;

@@ -54,7 +54,11 @@ import Base from "../layouts/Base.astro";
           <div id="rebuild-slot" class="row-gap"></div>
           <p class="meta">After the record fields change, convert the stored records once. It rewrites only files that still use the old names. It is safe to press again.</p>
           <div id="convert-slot" class="row-gap"></div>
-          <div class="row-gap"><button type="button" class="btn btn-secondary" id="backup">Download a backup of accounts and visits</button></div>
+          <p class="meta">The backup holds every account, with email addresses and scrambled passwords. Keep it somewhere private.</p>
+          <form id="backup-form" class="row-gap">
+            <label>Your password<input class="input plain" name="password" type="password" autocomplete="current-password" required /></label>
+            <button type="submit" class="btn btn-secondary">Download a backup of accounts and visits</button>
+          </form>
         </div>
       </section>
 
